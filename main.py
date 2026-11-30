@@ -2,6 +2,7 @@ import os
 import argparse
 from dotenv import load_dotenv
 from openai import OpenAI
+from prompts import system_prompt
 
 def main():
     # API key for openrouter
@@ -26,6 +27,7 @@ def main():
     args: str = parser.parse_args()
 
     messages: list = [
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": args.user_prompt},
     ]
 
