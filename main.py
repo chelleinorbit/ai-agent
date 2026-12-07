@@ -1,8 +1,10 @@
 import os
 import argparse
+import json
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
+from call_function import available_functions, call_function
 
 def main():
     # API key for openrouter
@@ -32,10 +34,11 @@ def main():
     ]
 
     # Get response from model
-    print("Hello from ai-agent!")
+    #print("Hello from ai-agent!")
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
+        tools=available_functions,
     )
 
     # Optional verbose output
@@ -48,8 +51,20 @@ def main():
         print(f"Prompt tokens: {prompt_tokens}")
         print(f"Response tokens: {completion_tokens}")
 
-    print(response.choices[0].message.content)
-
+    # ~OUTPUT~
+    #print(response.choices[0].message.content)
+    message = response.choices[0].message
+    if message.tool_calls is not None:
+        for tool_call in message.tool_calls:
+            function_args = json.loads(tool_call.function.arguments or "{}")
+            #print(f"Calling function: {tool_call.function.name}({function_args})")
+            result_message = call_function(tool_call, function_args)
+            if result_message["content"] == "":
+                raise Exception("Error: tool message should have a non-empty 'content' string")
+            if args.verbose:
+                print(f"-> {result_message['content']}")
+    else:
+        print(message.content)
 
 if __name__ == "__main__":
     main()

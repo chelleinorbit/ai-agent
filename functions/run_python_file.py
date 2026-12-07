@@ -1,6 +1,30 @@
 import os.path
 import subprocess
 
+# JSON Schema
+schema_run_python_file = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Executes a specified python file within the working directory, with given arguments",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path to the python file to run, relative to the working directory (default is the working directory itself)",
+                },
+                "args": {
+                    "type": "array",
+                    "items": "string",
+                    "description": "Arguments to be passed into the python file, should the python file require arguments",
+                },
+            },
+            "required": ["file_path",]
+        },
+    },
+}
+
 
 def run_python_file(
             working_directory: str, file_path: str, args: list[str] | None = None
