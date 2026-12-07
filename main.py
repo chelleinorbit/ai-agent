@@ -32,39 +32,43 @@ def main():
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": args.user_prompt},
     ]
-
-    # Get response from model
-    #print("Hello from ai-agent!")
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=messages,
-        tools=available_functions,
-    )
-
-    # Optional verbose output
-    if args.verbose:
-        print(f"User prompt: {args.user_prompt}") # User input
-        if response.usage is None:
-            raise RuntimeError("could not get response.usage, try again")   # vv Keep track of token usage!!vv
-        prompt_tokens = response.usage.prompt_tokens
-        completion_tokens = response.usage.completion_tokens
-        print(f"Prompt tokens: {prompt_tokens}")
-        print(f"Response tokens: {completion_tokens}")
-
-    # ~OUTPUT~
-    #print(response.choices[0].message.content)
-    message = response.choices[0].message
-    if message.tool_calls is not None:
-        for tool_call in message.tool_calls:
-            function_args = json.loads(tool_call.function.arguments or "{}")
-            #print(f"Calling function: {tool_call.function.name}({function_args})")
-            result_message = call_function(tool_call, function_args)
-            if result_message["content"] == "":
-                raise Exception("Error: tool message should have a non-empty 'content' string")
-            if args.verbose:
-                print(f"-> {result_message['content']}")
-    else:
-        print(message.content)
+    for _ in range(20):
+        if _ == 20:
+            print("Agent took too long to respond, maximum iterations reached")
+            exit(1)
+        # Get response from model
+        #print("Hello from ai-agent!")
+        response = client.chat.completions.create(
+            model="openrouter/free",
+            messages=messages,
+            tools=available_functions,
+        )
+        # Optional verbose output
+        if args.verbose:
+            print(f"User prompt: {args.user_prompt}") # User input
+            if response.usage is None:
+                raise RuntimeError("could not get response.usage, try again")   # vv Keep track of token usage!!vv
+            prompt_tokens = response.usage.prompt_tokens
+            completion_tokens = response.usage.completion_tokens
+            print(f"Prompt tokens: {prompt_tokens}")
+            print(f"Response tokens: {completion_tokens}")
+        # ~OUTPUT~
+        #print(response.choices[0].message.content)
+        message = response.choices[0].message
+        messages.append(message)
+        if message.tool_calls is not None:
+            for tool_call in message.tool_calls:
+                function_args = json.loads(tool_call.function.arguments or "{}")
+                #print(f"Calling function: {tool_call.function.name}({function_args})")
+                result_message = call_function(tool_call, function_args)
+                messages.append(result_message)
+                if result_message["content"] == "":
+                    raise Exception("Error: tool message should have a non-empty 'content' string")
+                if args.verbose:
+                    print(f"-> {result_message['content']}")
+        else:
+            print(message.content)
+            break
 
 if __name__ == "__main__":
     main()

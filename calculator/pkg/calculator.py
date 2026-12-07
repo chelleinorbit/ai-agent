@@ -1,6 +1,3 @@
-# calculator/pkg/calculator.py
-# This code was provided by boot.dev for the AI agent to work on and test with
-
 from collections.abc import Callable
 
 
